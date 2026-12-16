@@ -668,6 +668,42 @@
         }
       }
 
+      .stack-block {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 12px;
+        margin-top: 18px;
+      }
+
+      .stack-label {
+        font-family: 'Roboto', sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #EE6C4D;
+      }
+
+      .stack-items {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .stack-chip {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 10px;
+        border-radius: 10px;
+        background: rgba(238, 108, 77, 0.14);
+        border: 1px solid rgba(238, 108, 77, 0.28);
+        color: rgba(255, 255, 255, 0.94);
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.2;
+      }
+
       .read-more-btn {
         display: flex;
         align-items: center;

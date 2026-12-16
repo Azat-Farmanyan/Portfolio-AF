@@ -22,6 +22,7 @@ import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { LanguageService } from '../../services/language.service';
 import { ThemeService } from '../../services/theme.service';
+import { CvService } from '../../services/cv.service';
 
 @Component({
   selector: 'app-header-v2',
@@ -130,7 +131,8 @@ export class HeaderComponentV2 implements OnInit {
     private router: Router,
     private translateService: TranslateService,
     private languageService: LanguageService,
-    public themeService: ThemeService
+    public themeService: ThemeService,
+    private cvService: CvService
   ) {
     this.scrolled = window.pageYOffset < 80;
   }
@@ -217,14 +219,7 @@ export class HeaderComponentV2 implements OnInit {
   }
 
   downloadCV(): void {
-    const fileUrl =
-      '../../../assets/cv/Azat Farmanyan - CV - Software enginner.pdf';
-    const link = document.createElement('a');
-    link.href = fileUrl;
-    link.download = 'Azat Farmanyan - CV - Software enginner';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    this.cvService.download();
   }
 
   socialLinksFolder = 'social-links-gray';

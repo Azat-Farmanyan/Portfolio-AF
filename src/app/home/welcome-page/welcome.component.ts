@@ -7,6 +7,7 @@ import {
 } from '@angular/animations';
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
+import { CvService } from '../../services/cv.service';
 
 @Component({
   selector: 'app-welcome',
@@ -31,7 +32,7 @@ export class WelcomePageComponent {
   instagramImageSrc = `../../../assets/icons/${this.socialLinksFolder}/ri_instagram-fill.svg`;
   facebookImageSrc = `../../../assets/icons/${this.socialLinksFolder}/gg_facebook.svg`;
 
-  constructor(private router: Router) {}
+  constructor(private router: Router, private cvService: CvService) {}
   onMouseEnter(platform: string) {
     this.updateImageSrc(platform, 'social-links-orange');
   }
@@ -67,13 +68,6 @@ export class WelcomePageComponent {
   }
 
   downloadCV(): void {
-    const fileUrl =
-      '../../../assets/cv/Azat Farmanyan - CV - Software enginner.pdf';
-    const link = document.createElement('a');
-    link.href = fileUrl;
-    link.download = 'Azat Farmanyan - CV - Software enginner';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    this.cvService.download();
   }
 }

@@ -2,20 +2,23 @@ import { Injectable } from '@angular/core';
 
 export interface Skill {
   name: string;
-  img: string;
-  website: string;
+  img?: string;
+  website?: string;
+}
+
+export interface SkillGroup {
+  labelKey: string;
+  noteKey?: string;
+  skills: Skill[];
 }
 
 @Injectable({
   providedIn: 'root',
 })
 export class SkillsService {
-  constructor() {}
-
   private skills: Skill[] = [
     { name: 'Angular', img: 'angular.png', website: 'https://angular.dev/' },
     { name: 'React', img: 'react.png', website: 'https://react.dev/' },
-
     {
       name: 'HTML',
       img: 'html.png',
@@ -40,29 +43,30 @@ export class SkillsService {
       website: 'https://material.angular.io/',
     },
     {
+      name: 'Material',
+      img: 'material.png',
+      website: 'https://material.angular.io/',
+    },
+    {
       name: 'Angular CDK',
       img: 'cdk.png',
       website: 'https://material.angular.io/cdk/',
     },
-
     {
       name: 'Taiga UI',
       img: 'taiga.png',
       website: 'https://taiga-ui.dev/',
     },
-
     {
       name: 'PrimeNG',
       img: 'primeng-logo.png',
       website: 'https://primeng.org/',
     },
-
     { name: 'GraphQL', img: 'graphql.png', website: 'https://graphql.org/' },
-
+    { name: 'RxJS', img: 'rxjs.png', website: 'https://rxjs.dev/' },
     { name: 'RxJs', img: 'rxjs.png', website: 'https://rxjs.dev/' },
-
+    { name: 'Node.js', img: 'node-js.svg', website: 'https://nodejs.org/en' },
     { name: 'nodeJS', img: 'node-js.svg', website: 'https://nodejs.org/en' },
-
     { name: 'NgRx', img: 'ngrx.png', website: 'https://ngrx.io/docs' },
     { name: 'Ionic', img: 'ionic.png', website: 'https://ionicframework.com/' },
     { name: 'Docker', img: 'docker.png', website: 'https://www.docker.com/' },
@@ -71,7 +75,9 @@ export class SkillsService {
       img: 'devextreme.png',
       website: 'https://js.devexpress.com/',
     },
+    { name: 'Git', img: 'git.png', website: 'https://git-scm.com/' },
     { name: 'GIT', img: 'git.png', website: 'https://git-scm.com/' },
+    { name: 'GitHub', img: 'github.png', website: 'https://github.com/' },
     { name: 'GITHUB', img: 'github.png', website: 'https://github.com/' },
     {
       name: 'VS Code',
@@ -93,14 +99,17 @@ export class SkillsService {
       img: 'chrome.png',
       website: 'https://developer.chrome.com/docs/devtools',
     },
-
     { name: 'Linux', img: 'lunux.png', website: 'https://ubuntu.com/' },
+    {
+      name: 'Jira',
+      img: 'jira.png',
+      website: 'https://www.atlassian.com/software/jira',
+    },
     {
       name: 'Atlassian Jira',
       img: 'jira.png',
       website: 'https://www.atlassian.com/software/jira',
     },
-
     { name: 'Figma', img: 'figma.png', website: 'https://www.figma.com/' },
     {
       name: 'Photoshop',
@@ -112,13 +121,89 @@ export class SkillsService {
       img: 'illustrator.png',
       website: 'https://www.adobe.com/products/illustrator.html',
     },
+    { name: 'Express', website: 'https://expressjs.com/' },
+    { name: 'REST' },
+    { name: 'WebSockets' },
+    { name: 'C#' },
+    { name: '.NET', website: 'https://dotnet.microsoft.com/' },
+    { name: 'GitLab', website: 'https://gitlab.com/' },
+    { name: 'GitLab CI/CD', website: 'https://docs.gitlab.com/ee/ci/' },
+    { name: 'Jest', website: 'https://jestjs.io/' },
+    { name: 'Cursor AI', website: 'https://cursor.com/' },
+    { name: 'ChatGPT', website: 'https://chatgpt.com/' },
+    { name: 'Claude Code', website: 'https://www.anthropic.com/' },
   ];
 
-  getSkills() {
+  private skillGroups: SkillGroup[] = [
+    {
+      labelKey: 'about.skills_frontend',
+      skills: this.pick([
+        'Angular',
+        'React',
+        'TypeScript',
+        'JavaScript',
+        'RxJS',
+        'NgRx',
+        'Ionic',
+        'PrimeNG',
+        'Taiga UI',
+        'Material',
+        'DevExtreme',
+        'HTML',
+        'CSS',
+        'SCSS',
+      ]),
+    },
+    {
+      labelKey: 'about.skills_backend',
+      skills: this.pick([
+        'Node.js',
+        'Express',
+        'GraphQL',
+        'REST',
+        'WebSockets',
+        'Docker',
+        'C#',
+        '.NET',
+      ]),
+    },
+    {
+      labelKey: 'about.skills_tools',
+      skills: this.pick([
+        'Git',
+        'GitHub',
+        'GitLab',
+        'GitLab CI/CD',
+        'VS Code',
+        'Chrome DevTools',
+        'Linux',
+        'Jira',
+        'Figma',
+        'Jest',
+      ]),
+    },
+    {
+      labelKey: 'about.skills_ai',
+      noteKey: 'about.skills_ai_note',
+      skills: this.pick(['Cursor AI', 'ChatGPT', 'Claude Code']),
+    },
+  ];
+
+  getSkills(): Skill[] {
     return this.skills;
+  }
+
+  getSkillGroups(): SkillGroup[] {
+    return this.skillGroups;
   }
 
   getSkillByName(skillName: string): Skill | undefined {
     return this.skills.find((skill) => skill.name === skillName);
+  }
+
+  private pick(names: string[]): Skill[] {
+    return names
+      .map((name) => this.getSkillByName(name))
+      .filter((skill): skill is Skill => !!skill);
   }
 }

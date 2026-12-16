@@ -14,6 +14,7 @@ export interface Experience {
   page: string;
   description: string;
   companyLogo?: string;
+  stack?: string[];
 }
 
 @Injectable({

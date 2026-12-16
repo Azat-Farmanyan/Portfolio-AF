@@ -107,44 +107,44 @@
             </h4>
             <div class="title-underline-skills animated-block"></div>
           </div>
-          <div class="skills-scroll-wrapper">
-            <div class="skills-container" #skillsContainer>
-              <!-- First set of skills -->
-              <a
-                [href]="skill.website"
-                target="_blank"
-                class="skill-card"
-                *ngFor="let skill of skills; let i = index"
-              >
-                <div class="skill-icon-wrapper">
-                  <img
-                    class="skill-icon"
-                    loading="lazy"
-                    [src]="'../../../assets/icons/skills/' + skill.img"
-                    [alt]="skill.name"
-                  />
+          <div class="skills-groups">
+            <div class="skill-group" *ngFor="let group of skillGroups">
+              <div class="skill-group-label">{{ group.labelKey | translate }}</div>
+              <div class="skill-group-content">
+                <div class="skill-group-items">
+                  <ng-container *ngFor="let skill of group.skills">
+                    <a
+                      *ngIf="skill.website"
+                      class="skill-chip"
+                      [href]="skill.website"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <img
+                        *ngIf="skill.img"
+                        class="skill-chip-icon"
+                        loading="lazy"
+                        [src]="'../../../assets/icons/skills/' + skill.img"
+                        [alt]="skill.name"
+                      />
+                      <span>{{ skill.name }}</span>
+                    </a>
+                    <span *ngIf="!skill.website" class="skill-chip">
+                      <img
+                        *ngIf="skill.img"
+                        class="skill-chip-icon"
+                        loading="lazy"
+                        [src]="'../../../assets/icons/skills/' + skill.img"
+                        [alt]="skill.name"
+                      />
+                      <span>{{ skill.name }}</span>
+                    </span>
+                  </ng-container>
                 </div>
-                <span class="skill-name">{{ skill.name }}</span>
-                <div class="skill-hover-effect"></div>
-              </a>
-              <!-- Duplicated set for seamless loop -->
-              <a
-                [href]="skill.website"
-                target="_blank"
-                class="skill-card"
-                *ngFor="let skill of skills; let i = index"
-              >
-                <div class="skill-icon-wrapper">
-                  <img
-                    class="skill-icon"
-                    loading="lazy"
-                    [src]="'../../../assets/icons/skills/' + skill.img"
-                    [alt]="skill.name"
-                  />
-                </div>
-                <span class="skill-name">{{ skill.name }}</span>
-                <div class="skill-hover-effect"></div>
-              </a>
+                <p *ngIf="group.noteKey" class="skill-group-note">
+                  {{ group.noteKey | translate }}
+                </p>
+              </div>
             </div>
           </div>
         </div>

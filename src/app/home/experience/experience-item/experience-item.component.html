@@ -87,6 +87,12 @@
             </div>
           </div>
         </div>
+        <div class="stack-block" *ngIf="experience.stack?.length">
+          <span class="stack-label">{{ "experience-page.stack" | translate }}</span>
+          <div class="stack-items">
+            <span class="stack-chip" *ngFor="let item of experience.stack">{{ item }}</span>
+          </div>
+        </div>
         <button
           class="read-more-btn"
           *ngIf="showReadMore && experienceItems.length > 3"

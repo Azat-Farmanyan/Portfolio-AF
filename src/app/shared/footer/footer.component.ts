@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
+import { CvService } from '../../services/cv.service';
 
 @Component({
   selector: 'app-footer',
@@ -9,20 +10,13 @@ import { Router } from '@angular/router';
 export class FooterComponent {
   currentYear: number = new Date().getFullYear();
 
-  constructor(private router: Router) {}
+  constructor(private router: Router, private cvService: CvService) {}
 
   navigateTo(path: string, fragment: string) {
     this.router.navigate([`/${path}`], { fragment: `${fragment}` });
   }
 
   downloadCV(): void {
-    const fileUrl =
-      '../../../assets/cv/Azat Farmanyan - CV - Software enginner.pdf';
-    const link = document.createElement('a');
-    link.href = fileUrl;
-    link.download = 'Azat Farmanyan - CV - Software enginner';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    this.cvService.download();
   }
 }

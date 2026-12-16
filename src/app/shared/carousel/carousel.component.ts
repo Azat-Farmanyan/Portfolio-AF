@@ -62,6 +62,7 @@ export class CarouselComponent implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['images']) {
+      this.activeDot = 0;
       this.updateImagePaths();
       this.setActiveImg();
       this.setImgsLength();

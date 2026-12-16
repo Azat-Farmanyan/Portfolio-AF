@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { Router, NavigationEnd, ActivatedRoute } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
 import { filter, map, mergeMap } from 'rxjs/operators';
 
 export interface SEOData {
@@ -16,8 +17,7 @@ export interface SEOData {
   providedIn: 'root',
 })
 export class SeoService {
-  private readonly defaultTitle = 'Azat Farmanyan - Frontend Developer | Портфолио';
-  private readonly defaultDescription = 'Портфолио Azat Farmanyan - Frontend разработчик. Опыт в Angular, React, TypeScript. Проекты, навыки и контакты.';
+  private readonly fallbackTitle = 'Azat Farmanyan - Software Engineer';
   private readonly defaultImage = 'https://azatfarmanyan.netlify.app/assets/og-image.jpg';
   private readonly baseUrl = 'https://azatfarmanyan.netlify.app';
 
@@ -25,13 +25,26 @@ export class SeoService {
     private title: Title,
     private meta: Meta,
     private router: Router,
-    private activatedRoute: ActivatedRoute
+    private activatedRoute: ActivatedRoute,
+    private translate: TranslateService
   ) {}
 
   /**
    * Инициализация SEO для приложения
    */
   init(): void {
+    this.applyDocumentLanguage();
+    if (this.isHomePage()) {
+      this.applyHomeSEO();
+    }
+
+    this.translate.onLangChange.subscribe(() => {
+      this.applyDocumentLanguage();
+      if (this.isHomePage()) {
+        this.applyHomeSEO();
+      }
+    });
+
     this.router.events
       .pipe(
         filter((event) => event instanceof NavigationEnd),
@@ -47,7 +60,44 @@ export class SeoService {
       .subscribe((data) => {
         if (data['seo']) {
           this.updateSEO(data['seo']);
+          return;
         }
+
+        if (this.isHomePage()) {
+          this.applyHomeSEO();
+        }
+      });
+  }
+
+  /**
+   * SEO главной страницы: имя и профессия на языке интерфейса
+   */
+  applyHomeSEO(): void {
+    this.translate
+      .get([
+        'welcome.owner_name',
+        'welcome.owner_profession',
+        'seo.home_description',
+        'seo.home_keywords',
+      ])
+      .subscribe((translations) => {
+        if (!this.isHomePage()) {
+          return;
+        }
+
+        const ownerName = translations['welcome.owner_name'];
+        const profession = translations['welcome.owner_profession'];
+        const title =
+          ownerName && profession
+            ? `${ownerName} - ${profession}`
+            : this.fallbackTitle;
+
+        this.updateSEO({
+          title,
+          description: translations['seo.home_description'],
+          keywords: translations['seo.home_keywords'],
+          url: `${this.baseUrl}/home`,
+        });
       });
   }
 
@@ -55,12 +105,12 @@ export class SeoService {
    * Обновление SEO мета-тегов
    */
   updateSEO(data: SEOData): void {
-    const title = data.title || this.defaultTitle;
-    const description = data.description || this.defaultDescription;
+    const title = data.title || this.fallbackTitle;
+    const description = data.description || '';
     const image = data.image || this.defaultImage;
     const url = data.url || this.baseUrl + this.router.url;
     const type = data.type || 'website';
-    const keywords = data.keywords || 'Azat Farmanyan, Frontend Developer, Angular, React, TypeScript';
+    const keywords = data.keywords || 'Azat Farmanyan, Software Engineer, Angular, React, TypeScript';
 
     // Обновление title
     this.title.setTitle(title);
@@ -86,6 +136,11 @@ export class SeoService {
 
     // Canonical URL
     this.updateCanonicalUrl(url);
+    this.applyDocumentLanguage();
+  }
+
+  getCurrentLang(): string {
+    return this.translate.currentLang || this.translate.getDefaultLang() || 'en';
   }
 
   /**
@@ -99,6 +154,24 @@ export class SeoService {
       document.head.appendChild(link);
     }
     link.setAttribute('href', url);
+  }
+
+  private applyDocumentLanguage(): void {
+    const lang = this.getCurrentLang();
+    document.documentElement.lang = lang;
+    this.meta.updateTag({
+      name: 'language',
+      content: lang === 'ru' ? 'Russian' : 'English',
+    });
+    this.meta.updateTag({
+      property: 'og:locale',
+      content: lang === 'ru' ? 'ru_RU' : 'en_US',
+    });
+  }
+
+  private isHomePage(): boolean {
+    const path = this.router.url.split('#')[0].split('?')[0];
+    return path === '/' || path === '/home' || path.startsWith('/home');
   }
 
   /**
@@ -181,7 +254,7 @@ export class SeoService {
       '@context': 'https://schema.org',
       '@type': 'CreativeWork',
       name: 'Azat Farmanyan Portfolio',
-      description: this.defaultDescription,
+      description: 'Portfolio of Azat Farmanyan, Software Engineer. Experience with Angular, React, and TypeScript.',
       url: this.baseUrl,
       author: {
         '@type': 'Person',

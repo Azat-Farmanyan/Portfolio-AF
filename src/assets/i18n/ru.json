@@ -24,6 +24,10 @@
     "instagram_alt": "instagram",
     "facebook_alt": "facebook"
   },
+  "seo": {
+    "home_description": "Портфолио Азата Фарманяна, инженера-программиста. Опыт в Angular, React и TypeScript. Проекты, навыки и контакты.",
+    "home_keywords": "Азат Фарманян, Инженер-программист, Angular, React, TypeScript, JavaScript, Веб-разработчик, Портфолио"
+  },
   "about": {
     "section_title": "Обо мне",
     "intro_text_1": "Создаю удобные и производительные веб-приложения с упором на чистую архитектуру, real-time интерфейсы и код, который легко поддерживать.",
@@ -761,7 +765,9 @@
     "see_design": "Посмотреть дизайн",
     "go_back": "вернуться назад",
     "return": "Вернуться",
-    "return_to_projects": "Вернуться к проектам"
+    "return_to_projects": "Вернуться к проектам",
+    "previous_project": "Предыдущий проект",
+    "next_project": "Следующий проект"
   },
   "steps": {
     "step1": {

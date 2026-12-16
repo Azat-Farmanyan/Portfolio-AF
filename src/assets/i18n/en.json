@@ -24,6 +24,10 @@
     "instagram_alt": "instagram",
     "facebook_alt": "facebook"
   },
+  "seo": {
+    "home_description": "Portfolio of Azat Farmanyan, Software Engineer. Experience with Angular, React, and TypeScript. Projects, skills, and contacts.",
+    "home_keywords": "Azat Farmanyan, Software Engineer, Angular, React, TypeScript, JavaScript, Web Developer, Portfolio"
+  },
   "about": {
     "section_title": "About Me",
     "intro_text_1": "I build user-friendly, high-performance web applications with a focus on clean architecture, real-time UIs, and maintainable code.",
@@ -763,7 +767,9 @@
     "see_design": "See Design",
     "go_back": "Go Back",
     "return": "Return",
-    "return_to_projects": "Return to Projects"
+    "return_to_projects": "Return to Projects",
+    "previous_project": "Previous project",
+    "next_project": "Next project"
   },
   "steps": {
     "step1": {

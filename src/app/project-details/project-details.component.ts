@@ -22,6 +22,8 @@ import { SeoService } from '../services/seo.service';
 })
 export class ProjectDetailsComponent implements OnInit {
   project: Project | null;
+  previousProject: Project | null = null;
+  nextProject: Project | null = null;
   showInstruction: boolean = false;
 
   private routeSub: Subscription;
@@ -35,7 +37,6 @@ export class ProjectDetailsComponent implements OnInit {
 
   tools: Skill[] = [];
 
-  imagePath = '';
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -71,6 +72,7 @@ export class ProjectDetailsComponent implements OnInit {
   }
 
   getPostIdFromRoute() {
+    this.routeSub?.unsubscribe();
     this.routeSub = this.route.params.subscribe((params) => {
       this.projectID = +params['id'];
 
@@ -78,6 +80,7 @@ export class ProjectDetailsComponent implements OnInit {
     });
   }
   getProject(projectID: number) {
+    this.projectSub?.unsubscribe();
     this.projectSub = this.projectsService
       .getProjectById(this.currentLanguage, projectID)
       .subscribe((project) => {
@@ -88,48 +91,53 @@ export class ProjectDetailsComponent implements OnInit {
         }
 
         this.project = project;
+        this.setAdjacentProjects(projectID);
 
-        // Обновление SEO для страницы проекта
-        if (this.project) {
-          const projectTitle = `${this.project.title} - Azat Farmanyan Portfolio`;
-          // description может быть массивом строк или строкой
-          const projectDescription = Array.isArray(this.project.description)
-            ? (this.project.descriptionShort || this.project.description[0] || `Проект ${this.project.title} от Azat Farmanyan. Frontend разработка.`)
-            : (this.project.description || `Проект ${this.project.title} от Azat Farmanyan. Frontend разработка.`);
-          const projectKeywords = this.project.tools?.join(', ') || 'Frontend, Web Development';
-          const projectImage = this.project.banner
-            ? `https://azatfarmanyan.netlify.app/assets/screenshots/${this.project.banner}`
-            : 'https://azatfarmanyan.netlify.app/assets/og-image.jpg';
+        if (project) {
+          this.translate
+            .get(['welcome.owner_name', 'welcome.owner_profession'])
+            .subscribe((translations) => {
+              const ownerName = translations['welcome.owner_name'];
+              const profession = translations['welcome.owner_profession'];
+              const projectTitle = `${project.title} - ${ownerName}`;
+              const projectDescription = Array.isArray(project.description)
+                ? (project.descriptionShort || project.description[0] || `${project.title} — ${ownerName}, ${profession}`)
+                : (project.description || `${project.title} — ${ownerName}, ${profession}`);
+              const projectKeywords = project.tools?.join(', ') || 'Frontend, Web Development';
+              const projectImage = project.banner
+                ? `https://azatfarmanyan.netlify.app/assets/screenshots/${project.banner}`
+                : 'https://azatfarmanyan.netlify.app/assets/og-image.jpg';
 
-          this.seoService.updateSEO({
-            title: projectTitle,
-            description: projectDescription,
-            keywords: `${projectKeywords}, Azat Farmanyan, Portfolio`,
-            image: projectImage,
-            url: `https://azatfarmanyan.netlify.app/details/${projectID}`,
-            type: 'article'
-          });
+              this.seoService.updateSEO({
+                title: projectTitle,
+                description: projectDescription,
+                keywords: `${projectKeywords}, ${ownerName}, ${profession}`,
+                image: projectImage,
+                url: `https://azatfarmanyan.netlify.app/details/${projectID}`,
+                type: 'article'
+              });
 
-          // Добавление структурированных данных для проекта
-          this.seoService.addStructuredData({
-            '@context': 'https://schema.org',
-            '@type': 'CreativeWork',
-            name: this.project.title,
-            description: projectDescription,
-            url: `https://azatfarmanyan.netlify.app/details/${projectID}`,
-            image: projectImage,
-            author: {
-              '@type': 'Person',
-              name: 'Azat Farmanyan'
-            },
-            creator: {
-              '@type': 'Person',
-              name: 'Azat Farmanyan'
-            }
-          }, `structured-data-project-${projectID}`);
+              this.seoService.addStructuredData({
+                '@context': 'https://schema.org',
+                '@type': 'CreativeWork',
+                name: project.title,
+                description: projectDescription,
+                url: `https://azatfarmanyan.netlify.app/details/${projectID}`,
+                image: projectImage,
+                author: {
+                  '@type': 'Person',
+                  name: ownerName
+                },
+                creator: {
+                  '@type': 'Person',
+                  name: ownerName
+                }
+              }, `structured-data-project-${projectID}`);
+            });
         }
 
         if (this.project?.screenshots) {
+          this.tools = [];
           this.project.tools.forEach((tool) => {
             const toolRes = this.skillsService.getSkillByName(tool);
 
@@ -137,15 +145,15 @@ export class ProjectDetailsComponent implements OnInit {
               if (!this.tools.includes(toolRes)) this.tools.push(toolRes);
             }
           });
-          const banner = this.project.banner;
-          this.setActiveImage(banner);
-          this.screenshots = this.project.screenshots;
-
-          if (banner.length === 0) {
-            this.setActiveImage(this.screenshots[0]);
-          }
+          this.screenshots = [...this.project.screenshots];
         }
       });
+  }
+
+  openProject(id: number): void {
+    localStorage.setItem('scrollId', String(id));
+    this.router.navigate(['/details', id]);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   back() {
@@ -154,9 +162,19 @@ export class ProjectDetailsComponent implements OnInit {
     });
   }
 
-  setActiveImage(imageName: string) {
-    this.imagePath = '../../assets/screenshots/';
-    this.imagePath += imageName;
+  private setAdjacentProjects(currentId: number): void {
+    const projects = this.projectsService.projects;
+    const currentIndex = projects.findIndex((project) => project.id === currentId);
+
+    if (currentIndex === -1 || projects.length < 2) {
+      this.previousProject = null;
+      this.nextProject = null;
+      return;
+    }
+
+    const lastIndex = projects.length - 1;
+    this.previousProject = projects[currentIndex === 0 ? lastIndex : currentIndex - 1];
+    this.nextProject = projects[currentIndex === lastIndex ? 0 : currentIndex + 1];
   }
 
   ngOnDestroy(): void {

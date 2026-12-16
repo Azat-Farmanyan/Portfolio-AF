@@ -32,6 +32,9 @@ export class AppComponent implements OnInit {
     private themeService: ThemeService
   ) {
     translateService.setDefaultLang('en');
+    if (!translateService.currentLang) {
+      translateService.use('en');
+    }
     // Тема инициализируется автоматически в ThemeService
   }
 

@@ -21,6 +21,8 @@ import { ThemeService } from './services/theme.service';
 export class AppComponent implements OnInit {
   title = 'Portfolio-AF';
   routerSubs: Subscription;
+  /** Временно выключено: логика уведомлений о визите сохранена. */
+  private readonly visitorEmailEnabled = false;
 
   constructor(
     private router: Router,
@@ -64,6 +66,10 @@ export class AppComponent implements OnInit {
   }
 
   sendTestEmail() {
+    if (!this.visitorEmailEnabled) {
+      return;
+    }
+
     const isLocalhost = location.hostname === 'localhost';
 
     if (isLocalhost) {
